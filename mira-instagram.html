@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/94UC2kRNeJBo+D/t+uM+UZ/EchKTB5nhspO+TLBNs='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Возвращаемся в Mira</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#F4F4F1;color:#0C0C0A;font:16px/1.5 system-ui,sans-serif}main{width:100%;max-width:460px;padding:32px;border:1px solid #E5E5DF;border-radius:24px;background:#fff}h1{font-size:24px;margin:0 0 12px}p{margin:0;color:#686862}a{display:inline-block;margin-top:24px;padding:12px 24px;border-radius:999px;background:#C8FB46;color:#0C0C0A;font-weight:600;text-decoration:none}a:focus-visible{outline:2px solid #0C0C0A;outline-offset:4px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><h1>Возвращаемся в Mira</h1><p id="status" role="status">Передаём результат входа в локальное приложение…</p><a id="continue" hidden rel="noreferrer">Продолжить на localhost</a></main>
+<script>
+(function(){
+  'use strict';
+  // Fixed destination: never accept a host, port or return URL from query parameters.
+  var target=new URL('http://localhost:8080/api/instagram/callback');
+  var query=new URLSearchParams(location.search);
+  var state=query.get('state'),code=query.get('code'),error=query.get('error');
+  history.replaceState(null,'',location.pathname);
+  if(query.getAll('state').length!==1||!/^[a-f0-9]{64}$/.test(state||'')||
+    query.getAll('code').length>1||query.getAll('error').length>1||
+    (!code&&!error)||(code&&code.length>8192)||(error&&error.length>256)){
+    document.getElementById('status').textContent='Начните подключение Instagram из Mira на localhost:8080. Эта страница принимает только результат входа.';
+    return;
+  }
+  target.searchParams.set('state',state);
+  if(error)target.searchParams.set('error',error);
+  else target.searchParams.set('code',code);
+  var link=document.getElementById('continue');
+  link.href=target.href;link.hidden=false;
+  location.replace(target.href);
+})();
+</script>
+</body>
+</html>
